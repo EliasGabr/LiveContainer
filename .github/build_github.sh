@@ -6,8 +6,26 @@ export HOMEBREW_NO_INSTALL_CLEANUP=1
 WORK="$PWD"
 
 echo "=== Installing build dependencies ==="
-brew install make libarchive ldid gnu-sed findutils coreutils || true
-export PATH="$(brew --prefix make)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$PATH"
+brew install make libarchive dpkg gnu-sed findutils coreutils
+
+# Homebrew's macOS dpkg bottle has no zstd support, while Dopamine's package
+# Makefiles ask dpkg-deb for -Zzstd. xz is supported by both dpkg and the
+# on-device extractors, so translate the flag in a tiny PATH wrapper.
+CI_BIN="$WORK/ci-bin"
+mkdir -p "$CI_BIN"
+REAL_DPKG_DEB="$(brew --prefix dpkg)/bin/dpkg-deb"
+cat > "$CI_BIN/dpkg-deb" <<EOF
+#!/bin/bash
+args=()
+for arg in "\$@"; do
+  if [ "\$arg" = "-Zzstd" ]; then arg="-Zxz"; fi
+  args+=("\$arg")
+done
+exec "$REAL_DPKG_DEB" "\${args[@]}"
+EOF
+chmod +x "$CI_BIN/dpkg-deb"
+
+export PATH="$CI_BIN:$(brew --prefix make)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$(brew --prefix coreutils)/libexec/gnubin:$(brew --prefix findutils)/libexec/gnubin:$PATH"
 
 if ! command -v trustcache >/dev/null 2>&1; then
   echo "=== Building trustcache ==="
@@ -18,6 +36,7 @@ if ! command -v trustcache >/dev/null 2>&1; then
   LDFLAGS="${LDFLAGS:-} -L$(brew --prefix openssl)/lib" \
   gmake -j"$(sysctl -n hw.logicalcpu)" OPENSSL=1
   sudo cp trustcache /usr/local/bin/trustcache
+  sudo cp trustcache /opt/homebrew/bin/trustcache
   cd "$WORK"
 fi
 
@@ -40,6 +59,11 @@ curl -L https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.
 gunzip "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz"
 tar -xf "$THEOS/sdks/iPhoneOS16.5.sdk.tar" -C "$THEOS/sdks"
 rm "$THEOS/sdks/iPhoneOS16.5.sdk.tar"
+
+echo "=== Installing Procursus ldid ==="
+brew uninstall --ignore-dependencies ldid >/dev/null 2>&1 || true
+brew install ldid-procursus
+hash -r 2>/dev/null || true
 
 echo "=== Downloading bootstraps ==="
 (
