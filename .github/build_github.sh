@@ -14,8 +14,8 @@ if ! command -v trustcache >/dev/null 2>&1; then
   rm -rf "$WORK/trustcache-src"
   git clone https://github.com/CRKatri/trustcache "$WORK/trustcache-src"
   cd "$WORK/trustcache-src"
-  export CFLAGS="${CFLAGS:-} -I$(brew --prefix openssl)/include"
-  export LDFLAGS="${LDFLAGS:-} -L$(brew --prefix openssl)/lib"
+  CFLAGS="${CFLAGS:-} -I$(brew --prefix openssl)/include" \
+  LDFLAGS="${LDFLAGS:-} -L$(brew --prefix openssl)/lib" \
   gmake -j"$(sysctl -n hw.logicalcpu)" OPENSSL=1
   sudo cp trustcache /usr/local/bin/trustcache
   cd "$WORK"
