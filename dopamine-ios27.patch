@@ -492,10 +492,10 @@ index 16c29a1..c75da6c 100644
  /* Begin XCRemoteSwiftPackageReference section */
 diff --git a/Application/Dopamine/Exploits/Terminus/Info.plist b/Application/Dopamine/Exploits/Terminus/Info.plist
 new file mode 100644
-index 0000000..bbd0807
+index 0000000..0f9d1c5
 --- /dev/null
 +++ b/Application/Dopamine/Exploits/Terminus/Info.plist
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,33 @@
 +<?xml version="1.0" encoding="UTF-8"?>
 +<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 +<plist version="1.0">
@@ -527,8 +527,6 @@ index 0000000..bbd0807
 +	</dict>
 +	<key>DPExploitType</key>
 +	<string>Kernel</string>
-+	<key>CFBundleDisplayName</key>
-+	<string>Terminus</string>
 +</dict>
 +</plist>
 diff --git a/Application/Dopamine/Exploits/Terminus/Terminus.h b/Application/Dopamine/Exploits/Terminus/Terminus.h
